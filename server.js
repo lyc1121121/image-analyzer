@@ -13,6 +13,7 @@ const express = require('express');
 const multer  = require('multer');
 const https   = require('https');
 const path    = require('path');
+const { createWorker } = require('tesseract.js');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -251,6 +252,9 @@ function httpsPost(ip, family, buffer, mimetype, token) {
 app.use(express.static(path.join(__dirname, 'public')));
 
 // multer: 메모리 저장, 10MB 제한, 이미지만 허용
+// ※ memoryStorage()이므로 업로드 파일이 디스크에 전혀 기록되지 않는다.
+//   req.file.buffer는 요청 처리 중에만 메모리에 존재하다가
+//   응답 후 가비지 컬렉션 대상이 되므로, 별도의 임시 파일 삭제 로직이 필요 없다.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -306,6 +310,52 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// 추출된 텍스트 정리: 각 줄 앞뒤 공백 제거 + 빈 줄 제거
+// (줄바꿈 자체는 유지 — 실제 텍스트가 있는 줄 사이의 구분은 남긴다)
+function cleanExtractedText(raw) {
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join('\n');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// POST /api/extract-text — 이미지 텍스트 추출(OCR) 엔드포인트
+// Tesseract.js로 한국어+영어 동시 인식
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+app.post('/api/extract-text', upload.single('image'), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: '이미지 파일이 필요합니다.' });
+  }
+
+  console.log(`\n[텍스트 추출 요청] ${req.file.originalname} | ${(req.file.size / 1024).toFixed(1)} KB | ${req.file.mimetype}`);
+
+  let worker;
+  try {
+    // langPath/cachePath 미지정 시 언어 데이터(kor/eng.traineddata)는
+    // 프로젝트 루트에 캐시되어 재요청 시 재다운로드 없이 재사용된다.
+    worker = await createWorker('kor+eng', 1, {
+      logger: (m) => console.log(`[OCR] ${m.status} ${Math.round(m.progress * 100)}%`),
+    });
+
+    const { data } = await worker.recognize(req.file.buffer);
+    const cleanedText = cleanExtractedText(data.text || '');
+
+    console.log(`[텍스트 추출 완료] 신뢰도 ${data.confidence}% | 정리 후 길이 ${cleanedText.length}자`);
+    res.json({ text: cleanedText, confidence: data.confidence });
+
+  } catch (err) {
+    console.error('[텍스트 추출 오류]', err.message);
+    res.status(500).json({ error: err.message });
+  } finally {
+    // req.file.buffer는 메모리 버퍼일 뿐 디스크 임시 파일이 아니므로
+    // 별도 삭제가 필요 없다 (요청 종료 후 GC 대상)
+    if (worker) await worker.terminate();
+  }
+});
+console.log('텍스트 추출 라우트 준비완료');
 
 // multer 에러 핸들러
 app.use((err, req, res, next) => {

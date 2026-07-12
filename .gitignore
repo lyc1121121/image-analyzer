@@ -14,3 +14,7 @@ Thumbs.db
 
 # Claude Code 작업 폴더
 .claude/
+
+# Tesseract.js 언어 데이터 캐시 (최초 OCR 요청 시 자동 다운로드, 재다운로드 가능하므로 커밋 불필요)
+*.traineddata
+*.traineddata.gz

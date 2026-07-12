@@ -96,13 +96,15 @@
       color: #636e72;
     }
 
-    /* 분석 버튼 */
-    #btn-analyze {
+    /* 분석 버튼 / 텍스트 추출 버튼 (공통 스타일 + 색상만 구분) */
+    #btn-row {
       display: none;
-      width: 100%;
+      gap: 10px;
       margin-top: 18px;
+    }
+    .btn-action {
+      flex: 1;
       padding: 13px;
-      background: linear-gradient(135deg, #00b894, #00cec9);
       color: #fff;
       border: none;
       border-radius: 12px;
@@ -112,16 +114,66 @@
       transition: opacity 0.2s, transform 0.1s;
       letter-spacing: 0.3px;
     }
-    #btn-analyze:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
-    #btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-action:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn-action:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    #btn-analyze { background: linear-gradient(135deg, #00b894, #00cec9); }
+    #btn-extract { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
 
-    /* 분석 결과 영역 */
-    #result-wrap {
+    /* 처리 시간이 길어질 때(5초 이상) 표시하는 안내 문구 */
+    #status-msg {
       display: none;
-      margin-top: 28px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #636e72;
+    }
+
+    /* 결과 영역 공통 */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+    /* 구분선 */
+    .divider {
+      border: none;
+      border-top: 1px solid #f0f2f8;
+      margin: 20px 0;
+    }
+
+    /* 결과 탭 ([이미지 분석] / [텍스트 추출]) */
+    #result-tabs {
+      display: none;
+      gap: 4px;
+      border-bottom: 2px solid #f0f2f8;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #b2bec3;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn:hover { color: #636e72; }
+    .tab-btn.active { color: #6c5ce7; border-bottom-color: #6c5ce7; }
+
+    .tab-panel {
+      display: none;
+      padding-top: 20px;
       animation: fadeIn 0.35s ease;
     }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+    .tab-panel.active { display: block; }
+
+    .tab-placeholder {
+      text-align: center;
+      color: #b2bec3;
+      font-size: 0.85rem;
+      font-style: italic;
+      padding: 28px 8px;
+    }
 
     .result-header {
       display: flex;
@@ -210,7 +262,6 @@
       background: #f8f9fa;
       border-radius: 10px;
       padding: 14px 16px;
-      margin-bottom: 16px;
     }
     .original-wrap .orig-title {
       font-size: 0.75rem;
@@ -230,9 +281,82 @@
       font-weight: 600;
     }
 
-    /* 다시 분석하기 버튼 */
-    #btn-reset {
+    /* 에러 결과 */
+    .result-error {
+      background: #f8d7da;
+      border-radius: 12px;
+      padding: 16px;
+      color: #721c24;
+      font-size: 0.88rem;
+    }
+
+    /* 텍스트 추출(OCR) 결과 */
+    .ocr-card {
+      background: #f8f9fa;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .ocr-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .ocr-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2d3436;
+    }
+    .btn-copy {
+      padding: 5px 14px;
+      background: #6c5ce7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn-copy:hover:not(:disabled) { background: #5a4bd1; }
+    .btn-copy:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ocr-text-box {
+      background: #fff;
+      border: 1px solid #dfe6e9;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      color: #2d3436;
+      line-height: 1.7;
+      white-space: pre-wrap;   /* 줄바꿈은 유지하면서 자동 줄바꿈도 허용 */
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    /* 텍스트를 찾지 못했을 때 표시하는 빈 상태 박스 */
+    .ocr-empty-box {
+      background: #fff;
+      border: 1px dashed #dfe6e9;
+      border-radius: 10px;
+      padding: 26px 14px;
+      text-align: center;
+      color: #b2bec3;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+    .ocr-confidence {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6c5ce7;
+      text-align: right;
+    }
+
+    /* 다시 시작 버튼 (전체 초기화) */
+    #btn-reset-all {
+      display: none;
       width: 100%;
+      margin-top: 20px;
       padding: 11px;
       background: transparent;
       color: #6c5ce7;
@@ -243,17 +367,7 @@
       cursor: pointer;
       transition: background 0.2s, color 0.2s;
     }
-    #btn-reset:hover { background: #6c5ce7; color: #fff; }
-
-    /* 에러 결과 */
-    .result-error {
-      background: #f8d7da;
-      border-radius: 12px;
-      padding: 16px;
-      color: #721c24;
-      font-size: 0.88rem;
-      margin-bottom: 16px;
-    }
+    #btn-reset-all:hover { background: #6c5ce7; color: #fff; }
 
     /* 스피너 */
     .spinner {
@@ -267,13 +381,6 @@
       margin-right: 8px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* 구분선 */
-    .divider {
-      border: none;
-      border-top: 1px solid #f0f2f8;
-      margin: 20px 0;
-    }
   </style>
 </head>
 <body>
@@ -303,14 +410,33 @@
       <div id="file-meta"></div>
     </div>
 
-    <!-- 분석 시작 버튼 -->
-    <button id="btn-analyze">분석 시작</button>
+    <!-- 분석 시작 / 텍스트 추출 버튼 -->
+    <div id="btn-row">
+      <button id="btn-analyze" class="btn-action">분석 시작</button>
+      <button id="btn-extract" class="btn-action">텍스트 추출</button>
+    </div>
 
-    <!-- 구분선 (미리보기 이후에만 표시) -->
-    <hr class="divider" id="divider" style="display:none;" />
+    <!-- 처리 시간이 5초를 넘어가면 표시되는 안내 문구 -->
+    <div id="status-msg"></div>
 
-    <!-- 분석 결과 -->
-    <div id="result-wrap"></div>
+    <!-- 구분선 (결과가 하나라도 있을 때만 표시) -->
+    <hr class="divider" id="divider-results" style="display:none;" />
+
+    <!-- 결과 탭: 이미지 분석 / 텍스트 추출 -->
+    <div id="result-tabs">
+      <button id="tab-btn-analyze" class="tab-btn active" type="button">이미지 분석</button>
+      <button id="tab-btn-ocr" class="tab-btn" type="button">텍스트 추출</button>
+    </div>
+
+    <div id="tab-panel-analyze" class="tab-panel active">
+      <div class="tab-placeholder">아직 분석 결과가 없습니다. 위 "분석 시작" 버튼을 눌러주세요.</div>
+    </div>
+    <div id="tab-panel-ocr" class="tab-panel">
+      <div class="tab-placeholder">아직 추출 결과가 없습니다. 위 "텍스트 추출" 버튼을 눌러주세요.</div>
+    </div>
+
+    <!-- 다시 시작(전체 초기화) 버튼 -->
+    <button id="btn-reset-all">↩ 다시 시작</button>
 
   </div><!-- /.card -->
 
@@ -324,12 +450,26 @@
     const previewWrap = document.getElementById('preview-wrap');
     const previewImg  = document.getElementById('preview-img');
     const fileMeta    = document.getElementById('file-meta');
+    const btnRow      = document.getElementById('btn-row');
     const btnAnalyze  = document.getElementById('btn-analyze');
-    const divider     = document.getElementById('divider');
-    const resultWrap  = document.getElementById('result-wrap');
+    const btnExtract  = document.getElementById('btn-extract');
+    const statusMsg   = document.getElementById('status-msg');
 
-    const MAX_SIZE_MB = 5;
-    let selectedFile  = null;
+    const dividerResults = document.getElementById('divider-results');
+    const resultTabs      = document.getElementById('result-tabs');
+    const tabBtnAnalyze   = document.getElementById('tab-btn-analyze');
+    const tabBtnOcr       = document.getElementById('tab-btn-ocr');
+    const tabPanelAnalyze = document.getElementById('tab-panel-analyze');
+    const tabPanelOcr     = document.getElementById('tab-panel-ocr');
+    const btnResetAll     = document.getElementById('btn-reset-all');
+
+    const MAX_SIZE_MB    = 5;
+    const SLOW_NOTICE_MS = 5000; // 이 시간(ms)을 넘기면 "처리 중" 안내 문구를 띄운다
+    let selectedFile      = null;
+
+    // 결과가 아직 없을 때 탭 안에 보여줄 안내 문구
+    const ANALYZE_PLACEHOLDER = '<div class="tab-placeholder">아직 분석 결과가 없습니다. 위 "분석 시작" 버튼을 눌러주세요.</div>';
+    const OCR_PLACEHOLDER     = '<div class="tab-placeholder">아직 추출 결과가 없습니다. 위 "텍스트 추출" 버튼을 눌러주세요.</div>';
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
        경고·에러 메시지 표시/숨김
@@ -341,6 +481,15 @@
     }
     function hideAlert() {
       alertBox.style.display = 'none';
+    }
+
+    /* 5초 이상 걸리는 요청에 대한 처리 중 안내 문구 */
+    function showStatusMsg(text) {
+      statusMsg.textContent = text;
+      statusMsg.style.display = 'block';
+    }
+    function hideStatusMsg() {
+      statusMsg.style.display = 'none';
     }
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -368,10 +517,11 @@
       previewImg.src = URL.createObjectURL(file);
       fileMeta.textContent = `${file.name}  ·  ${sizeMB.toFixed(2)} MB`;
       previewWrap.style.display = 'block';
-      btnAnalyze.style.display = 'block';
+      btnRow.style.display = 'flex';
 
-      // 이전 결과 초기화
-      clearResult();
+      // 같은 이미지를 다시 선택하거나 새 이미지로 교체하는 경우 모두,
+      // 이전 분석/추출 결과는 항상 초기화된 상태로 되돌린다
+      resetResultPanels();
     }
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -391,16 +541,43 @@
 
     fileInput.addEventListener('change', () => {
       if (fileInput.files[0]) handleFile(fileInput.files[0]);
-      fileInput.value = ''; // 같은 파일 재선택 허용
+      fileInput.value = ''; // 같은 파일 재선택 허용 (change 이벤트가 다시 발생하도록)
     });
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       결과 탭 전환
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    function switchTab(tab) {
+      const isAnalyze = tab === 'analyze';
+      tabBtnAnalyze.classList.toggle('active', isAnalyze);
+      tabBtnOcr.classList.toggle('active', !isAnalyze);
+      tabPanelAnalyze.classList.toggle('active', isAnalyze);
+      tabPanelOcr.classList.toggle('active', !isAnalyze);
+    }
+    tabBtnAnalyze.addEventListener('click', () => switchTab('analyze'));
+    tabBtnOcr.addEventListener('click', () => switchTab('ocr'));
+
+    // 결과가 새로 생기면 탭 영역을 노출하고 해당 탭으로 전환 + 자동 스크롤
+    function showResultsArea(tab) {
+      dividerResults.style.display = 'block';
+      resultTabs.style.display = 'flex';
+      btnResetAll.style.display = 'block';
+      switchTab(tab);
+      setTimeout(() => {
+        resultTabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
        결과 초기화 + 새 이미지 선택 상태로 복원
     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-    function clearResult() {
-      resultWrap.style.display = 'none';
-      resultWrap.innerHTML = '';
-      divider.style.display = 'none';
+    function resetResultPanels() {
+      tabPanelAnalyze.innerHTML = ANALYZE_PLACEHOLDER;
+      tabPanelOcr.innerHTML = OCR_PLACEHOLDER;
+      dividerResults.style.display = 'none';
+      resultTabs.style.display = 'none';
+      btnResetAll.style.display = 'none';
+      switchTab('analyze');
     }
 
     function resetAll() {
@@ -408,17 +585,19 @@
       previewWrap.style.display = 'none';
       previewImg.src = '';
       fileMeta.textContent = '';
-      btnAnalyze.style.display = 'none';
+      btnRow.style.display = 'none';
       hideAlert();
-      clearResult();
+      hideStatusMsg();
+      resetResultPanels();
       // 드롭존으로 스크롤
       dropZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    btnResetAll.addEventListener('click', resetAll);
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-       결과 렌더링 (pills + 원문)
+       이미지 분석 결과 렌더링 (pills + 원문)
     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-    function renderResults(results) {
+    function renderAnalyzePanel(results) {
       const top = results[0];
       const rest = results.slice(1);
 
@@ -452,7 +631,7 @@
         `<span>${r.label} <span class="orig-item-score">${r.score}%</span></span>`
       ).join(' &nbsp;·&nbsp; ');
 
-      resultWrap.innerHTML = `
+      tabPanelAnalyze.innerHTML = `
         <div class="result-header">
           <span class="badge-done">✓ 분석 완료</span>
           <span>상위 ${results.length}개 결과</span>
@@ -462,29 +641,65 @@
         <div class="original-wrap">
           <div class="orig-title">원문 영어 분석 결과</div>
           <div class="orig-list">${origList}</div>
-        </div>
-        <button id="btn-reset">↩ 다시 분석하기</button>`;
-
-      resultWrap.style.display = 'block';
-      divider.style.display = 'block';
-
-      // "다시 분석하기" 버튼 이벤트 등록
-      document.getElementById('btn-reset').addEventListener('click', resetAll);
-
-      // 결과 영역으로 자동 스크롤
-      setTimeout(() => {
-        resultWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
+        </div>`;
     }
 
-    function renderError(msg) {
-      resultWrap.innerHTML = `
-        <div class="result-error">⚠️ ${msg}</div>
-        <button id="btn-reset">↩ 다시 분석하기</button>`;
-      resultWrap.style.display = 'block';
-      divider.style.display = 'block';
-      document.getElementById('btn-reset').addEventListener('click', resetAll);
-      setTimeout(() => resultWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    function renderAnalyzeError(msg) {
+      tabPanelAnalyze.innerHTML = `<div class="result-error">⚠️ ${msg}</div>`;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       텍스트 추출(OCR) 결과 렌더링
+       ※ 추출된 텍스트는 사용자 업로드 이미지에서 나온 임의 문자열이므로
+         innerHTML 삽입 전 반드시 이스케이프 처리 (self-XSS 방지)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderOcrPanel(text, confidence) {
+      // 서버(cleanExtractedText)에서 빈 줄은 이미 정리해서 보내주므로
+      // 클라이언트에서는 앞뒤 공백만 한 번 더 다듬는다
+      const trimmed = (text || '').trim();
+      const conf = typeof confidence === 'number' ? Math.round(confidence) : '-';
+
+      // 텍스트를 전혀 찾지 못한 경우: 안내 문구만 표시
+      if (!trimmed) {
+        tabPanelOcr.innerHTML = `
+          <div class="ocr-card">
+            <div class="ocr-header"><span class="ocr-title">📄 추출된 텍스트</span></div>
+            <div class="ocr-empty-box">텍스트를 찾을 수 없어요. 더 선명한 이미지를 사용해보세요</div>
+          </div>`;
+        return;
+      }
+
+      tabPanelOcr.innerHTML = `
+        <div class="ocr-card">
+          <div class="ocr-header">
+            <span class="ocr-title">📄 추출된 텍스트</span>
+            <button id="btn-copy-text" class="btn-copy" type="button">복사</button>
+          </div>
+          <div class="ocr-text-box">${escapeHtml(trimmed)}</div>
+          <div class="ocr-confidence">신뢰도: ${conf}%</div>
+        </div>`;
+
+      // 복사 버튼: 클립보드에 원문(이스케이프 이전) 텍스트 복사 + "복사됨!" 피드백
+      const btnCopy = document.getElementById('btn-copy-text');
+      btnCopy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(trimmed);
+          btnCopy.textContent = '복사됨!';
+        } catch {
+          btnCopy.textContent = '복사 실패';
+        }
+        setTimeout(() => { btnCopy.textContent = '복사'; }, 1500);
+      });
+    }
+
+    function renderOcrError(msg) {
+      tabPanelOcr.innerHTML = `<div class="result-error">⚠️ ${msg}</div>`;
     }
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -496,7 +711,12 @@
 
       btnAnalyze.disabled = true;
       btnAnalyze.innerHTML = '<span class="spinner"></span>분석 중...';
-      clearResult();
+
+      // 5초 넘게 걸리면 "처리 중" 안내 문구 표시
+      const slowTimer = setTimeout(
+        () => showStatusMsg('이미지 처리 중... 잠시만 기다려주세요'),
+        SLOW_NOTICE_MS
+      );
 
       const formData = new FormData();
       formData.append('image', selectedFile);
@@ -506,15 +726,61 @@
         const data = await res.json();
 
         if (res.ok && data.results) {
-          renderResults(data.results);
+          renderAnalyzePanel(data.results);
         } else {
-          renderError(data.error || '알 수 없는 오류가 발생했습니다.');
+          renderAnalyzeError(data.error || '알 수 없는 오류가 발생했습니다.');
         }
+        showResultsArea('analyze');
       } catch {
-        renderError('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+        renderAnalyzeError('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+        showResultsArea('analyze');
       } finally {
+        clearTimeout(slowTimer);
+        hideStatusMsg();
         btnAnalyze.disabled = false;
         btnAnalyze.innerHTML = '분석 시작';
+      }
+    });
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       텍스트 추출 버튼 클릭
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    btnExtract.addEventListener('click', async () => {
+      if (!selectedFile) {
+        showAlert('⚠️ 먼저 이미지를 선택해 주세요.', 'warn');
+        return;
+      }
+
+      btnExtract.disabled = true;
+      btnExtract.innerHTML = '<span class="spinner"></span>추출 중...';
+
+      // 5초 넘게 걸리면 "처리 중" 안내 문구 표시 (OCR은 언어 데이터 로딩 때문에 느릴 수 있음)
+      const slowTimer = setTimeout(
+        () => showStatusMsg('이미지 처리 중... 잠시만 기다려주세요'),
+        SLOW_NOTICE_MS
+      );
+
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+
+      try {
+        const res  = await fetch('/api/extract-text', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (res.ok && typeof data.text === 'string') {
+          renderOcrPanel(data.text, data.confidence);
+        } else {
+          renderOcrError(data.error || '알 수 없는 오류가 발생했습니다.');
+        }
+        showResultsArea('ocr');
+      } catch {
+        renderOcrError('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+        showResultsArea('ocr');
+      } finally {
+        clearTimeout(slowTimer);
+        hideStatusMsg();
+        btnExtract.disabled = false;
+        btnExtract.innerHTML = '텍스트 추출';
       }
     });
   </script>
